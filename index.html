@@ -111,7 +111,25 @@ button:active{transform:translateY(5px);box-shadow:0 1px 0 #a86a00,0 3px 6px #00
 #ap:active{box-shadow:0 1px 0 #0b7f97,0 3px 6px #000b}
 #ct{background:#000;border:1px solid var(--ln);box-shadow:inset 0 3px 8px #000,0 1px 0 #1d3b27;padding:6px 14px;color:var(--ac);text-shadow:0 0 8px #39ff7a88}
 nav{padding-bottom:16px}
-</style></head><body>
+/* ===== fit to screen ===== */
+main{padding:10px 16px}
+body{font-size:14.5px;line-height:1.55}
+.s{transform:scale(var(--k,1)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-origin:50% 0}
+@keyframes inR{from{opacity:0;transform:scale(var(--k,1)) perspective(1200px) translateX(140px) rotateY(-32deg) scale(.92)}}
+@keyframes inL{from{opacity:0;transform:scale(var(--k,1)) perspective(1200px) translateX(-140px) rotateY(32deg) scale(.92)}}
+@keyframes outR{to{opacity:0;transform:scale(var(--k,1)) perspective(1200px) translateX(-140px) rotateY(32deg) scale(.92)}}
+@keyframes outL{to{opacity:0;transform:scale(var(--k,1)) perspective(1200px) translateX(140px) rotateY(-32deg) scale(.92)}}
+h2{font-size:clamp(20px,3.2vw,32px);margin:.15em 0 .45em}
+li{margin:.32em 0}
+.ex{font-size:13px;margin-top:12px;padding:8px 12px}
+.dd{margin-top:10px;gap:2px}.dd div{font-size:12.5px}
+.s>div:first-child{padding:0 20px 16px}
+.s>div:first-child:before{margin:0 -20px 12px;padding:7px 14px 7px 76px}
+.v:before{margin:0 -14px 10px;padding:7px 14px 7px 76px}
+.v svg{max-height:46vh}
+nav{padding:8px 12px 12px}
+button{padding:6px 18px;font-size:15px}
+main{overflow:hidden}</style></head><body>
 <div class="floor"></div><div id="app"><div id="bar"><i id="pg"></i></div><main id="m"></main><nav><button id="pv" aria-label="Previous">←</button><span id="ct"></span><button id="nx" aria-label="Next">→</button><button id="ap" aria-label="Autoplay">▶ Auto</button></nav></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -198,15 +216,16 @@ VID=[['Video 1','\u25b6 Plays here',yb('8vp2Dg5g5FY'),'8vp2Dg5g5FY'],['Asymmetri
 D.push(['Watch &amp; Learn','Videos: encryption &amp; online safety',['Click a tile \u2013 the video plays in a pop-up on this page','Press Esc or \u2715 to close it and keep your place in the slides','<b>Asymmetric Encryption</b> \u2013 how public and private keys work','<b>Encryption &amp; Public Keys</b> (Code.org) \u2013 256-bit encryption, keys, SSL/TLS and HTTPS','<b>Caesar cipher</b> \u2013 how it works and how it was broken'],`<div class="wall">${VID.map(tl).join('')}</div>`]);
 EX.push(['\ud83c\udf7f How to watch:','Pause after each video and explain it in one sentence using words from slides 9\u201313: plaintext, ciphertext, key, public key, private key.']);
 let i=0,busy=0,tw=0;const m=$('#m');
+function fit(){const s=m.firstElementChild;if(!s)return;const cs=getComputedStyle(m),C=m.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),A=(m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))*.93,W0=Math.min(C,1120);s.style.maxWidth='none';const set=k=>{const W=k>=1?W0:W0/k;s.style.width=W+'px';s.style.marginLeft=(C-W)/2+'px';s.style.minHeight='0';return s.offsetHeight*k};let k=1;const H=set(1);if(H<=A)k=Math.max(1,Math.min(1.8,.95*C/W0,A/H));else{let lo=.35,hi=1;for(let n=0;n<9;n++){const mid=(lo+hi)/2;if(set(mid)<=A)lo=mid;else hi=mid}k=lo}set(k);s.style.minHeight=A/k+'px';s.style.setProperty('--k',k)}
 function go(n){const j=Math.max(0,Math.min(D.length-1,n)),dir=j>=i?'r':'l',o=m.firstElementChild;clearTimeout(busy);if(o&&j!==i){o.className='s out-'+dir;busy=setTimeout(()=>draw(j,dir),260)}else draw(j,dir)}
 function draw(n,dir){i=Math.max(0,Math.min(D.length-1,n));const d=D[i];
 m.innerHTML=`<div class="s in-${dir}"><div><div class="tg">${d[0]}</div><h2>${d[1]}</h2><ul>${d[2].map((b,k)=>`<li style="animation-delay:${k*.15}s">${b}</li>`).join('')}</ul>${EX[i]?`<div class="ex"><b>${EX[i][0]}</b> ${EX[i][1]}</div>`:''}${MORE[i]?`<div class="dd">${MORE[i].map((t,k)=>`<div style="animation-delay:${1.2+k*.2}s">${t}</div>`).join('')}</div>`:''}</div><div class="v">${d[3]}</div></div>`;
-m.scrollTop=0;clearInterval(tw);{const e=m.querySelector('h2'),t=e.textContent;e.textContent='';let k=0;tw=setInterval(()=>{e.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(tw)},26)}$('#ct').textContent=`${i+1} / ${D.length}`;$('#pg').style.width=(i+1)/D.length*100+'%';
+fit();m.scrollTop=0;clearInterval(tw);{const e=m.querySelector('h2'),t=e.textContent;e.style.minHeight=e.offsetHeight+'px';e.textContent='';let k=0;tw=setInterval(()=>{e.textContent=t.slice(0,++k);if(k>=t.length)clearInterval(tw)},26)}$('#ct').textContent=`${i+1} / ${D.length}`;$('#pg').style.width=(i+1)/D.length*100+'%';
 if($('#ci')){const u=()=>{const s=+$('#sl').value,A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';$('#cs').textContent=s;$('#ca').textContent='Plain : '+A+'\nCipher: '+enc(A,s);$('#co').textContent=enc($('#ci').value,s)};$('#ci').oninput=$('#sl').oninput=u;u()}}
 const h=()=>go(+((location.hash.match(/^#s(\d+)$/)||[0,1])[1])-1);
 const nav=d=>{location.hash='s'+(Math.max(0,Math.min(D.length-1,i+d))+1)};
 $('#nx').onclick=()=>nav(1);$('#pv').onclick=()=>nav(-1);
-addEventListener('hashchange',h);
+addEventListener('hashchange',h);addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);
 const th=document.createElement('div');th.id='th';th.innerHTML='<div class="tb"><button id="tx" aria-label="Close">✕</button><div id="tt"></div><div class="fr"><p>Loading video… If nothing appears, the embed is blocked here – use the button below.</p><iframe id="tf" title="Video player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><a id="to" class="go lk" target="_blank" rel="noopener noreferrer">▶ Open on YouTube instead</a></div>';document.body.appendChild(th);
 const shut=()=>{th.classList.remove('on');$('#tf').src='about:blank'};
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-v]');if(a){e.preventDefault();if(typeof stop==='function'&&ap)stop();const id=a.dataset.v;$('#tt').textContent=a.querySelector('b').textContent;$('#tf').src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&autoplay=1';$('#to').href='https://www.youtube.com/watch?v='+id;th.classList.add('on')}else if(e.target===th||e.target.id==='tx')shut()});
